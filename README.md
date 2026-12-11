@@ -45,6 +45,14 @@ The star rating lands first and "Ear scratches excellent" closes in
 reviewer shorthand, the thing it keeps coming back for, so the Yelp
 shape frames the line without crowding it.
 
+A later revision kept the winning line verbatim (no sharpening beat
+it without adding stock Yelp filler) and tightened `check()` to
+enforce that shape: the five-glyph rating (three filled, two empty)
+must lead, Kevin must be named early, the beats must land in joke
+order (Kevin, the betrayal, Mrs. Patel, then the verdict), the
+verdict must close the line with nothing after it, and there must be
+no edge or double whitespace.
+
 ## Run it
 
 ```sh
@@ -55,11 +63,14 @@ This writes `/output/entry.txt`. To write somewhere else, set
 `MAKEFUN_OUTPUT_DIR`:
 
 ```sh
-MAKEFUN_OUTPUT_DIR=/tmp/out-dog-yelp python3 main.py
+MAKEFUN_OUTPUT_DIR=/tmp/out-dog-yelp-v2 python3 main.py
 ```
 
-The program validates the line against the gate and the dog/Yelp
-specifics before writing, then reads the file back and re-checks it.
+The program validates the line against the gate (UTF-8, 1-199
+characters, exactly one line) and the dog/Yelp specifics - rating
+leads, verdict closes, named household beats in joke order, no stock
+kibble/walk material - before writing, then reads the file back and
+re-checks exactly what landed on disk.
 
 ## License
 

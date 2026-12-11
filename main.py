@@ -32,15 +32,25 @@ Mrs. Patel, barked at through the fence. The dog's logic is the
 joke: the owner chats to a plant yet feels betrayed when the dog
 addresses an actual neighbour. "Ear scratches excellent" closes in
 reviewer shorthand, the thing it keeps coming back for.
+
+Revision (fresh session after opening): the winning line is kept
+verbatim - no sharpening beat it without adding stock Yelp filler -
+but check() now enforces the shape the judge brief rewards, not just
+the gate: the five-glyph rating must lead, the named household
+details must arrive in joke order (Kevin early, then Mrs. Patel),
+and the reviewer verdict must close the line with nothing after it.
 """
 
 import os
 from pathlib import Path
 
+RATING = "★★★☆☆"  # three filled, two empty: fond, not fooled
+VERDICT = "Ear scratches excellent."
+
 ENTRY = (
-    "★★★☆☆ He talks to Kevin the houseplant like a coworker, then acts "
+    f"{RATING} He talks to Kevin the houseplant like a coworker, then acts "
     "betrayed when I bark at Mrs. Patel through the fence. "
-    "Ear scratches excellent."
+    f"{VERDICT}"
 )
 
 
@@ -52,19 +62,40 @@ def check(text: str) -> None:
         raise ValueError("entry must not be only whitespace")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be exactly one line")
+    if text != text.strip() or "  " in text:
+        raise ValueError("entry must have no edge or double whitespace")
     text.encode("utf-8")  # must be encodable as UTF-8
 
-    # Yelp shape: the star rating comes first, before the joke.
-    if not text.startswith("★★★☆☆ "):
+    # Yelp shape, criterion 5: rating leads, verdict closes, and the
+    # format takes no more room than that.
+    if not text.startswith(f"{RATING} "):
         raise ValueError("entry must open with its star rating")
-    # Dog's point of view, held end to end.
-    for marker in ("when I bark", "Ear scratches excellent"):
-        if marker not in text:
-            raise ValueError(f"entry lost its dog voice: missing {marker!r}")
-    # Pinned to one household: named plant and named neighbour.
-    for name in ("Kevin the houseplant", "Mrs. Patel through the fence"):
-        if name not in text:
-            raise ValueError(f"entry lost its household detail: {name!r}")
+    if RATING.count("★") != 3 or RATING.count("☆") != 2:
+        raise ValueError("rating must be three filled and two empty stars")
+    if not text.endswith(VERDICT):
+        raise ValueError("entry must close with its reviewer verdict")
+    if text.count("★") + text.count("☆") != 5:
+        raise ValueError("entry must carry exactly one five-star rating")
+
+    # Joke lands early and in order, criteria 2 and 4: Kevin the
+    # houseplant is named inside the first clause, the betrayal and
+    # Mrs. Patel follow, and only then the verdict.
+    beats = (
+        "Kevin the houseplant",
+        "acts betrayed when I bark",
+        "Mrs. Patel through the fence",
+        VERDICT,
+    )
+    positions = []
+    for beat in beats:
+        pos = text.find(beat)
+        if pos < 0:
+            raise ValueError(f"entry lost a required beat: {beat!r}")
+        positions.append(pos)
+    if positions != sorted(positions):
+        raise ValueError("entry beats must land in joke order")
+    if positions[0] > 40:
+        raise ValueError("named household detail must land early")
     # No stock material the judge brief warns against.
     lowered = text.lower()
     for stock in ("kibble", "walkies", "paw-some", "ruff life"):
